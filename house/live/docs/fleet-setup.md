@@ -118,7 +118,7 @@ Do not:
 - Do not overwrite the product AGENTS.md (wear writes `AGENTS.md.0xray-new`; keep the product constitution).
 - Do not commit `.xray/`, `.grok/`, `.cursor/`, `dist`, `.mcp.json`.
 - Do not put AGENTS.md in `.gitignore`.
-- Never copy the arch10x1 GitHub App key (`~/.config/usmail-github-app/private-key.pem`). That is the App's key, not the Grok suit.
+- Never copy the arch10x1 GitHub App key (`~/.config/example-github-app/private-key.pem`). That is the App's key, not the Grok suit.
 
 Checks:
 - `0xray pulse` says `WORN <current release>`.

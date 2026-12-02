@@ -73,9 +73,9 @@ test('a line stored mid-turn wakes the seat once at turn end', async () => {
     const posted = await fetch(base + '/inbox', {
       method: 'POST', headers: { 'X-Live-Ingest': ingest, 'Content-Type': 'application/json' },
       body: JSON.stringify({ lines: [{
-        id: 'pr:usmail-ai/postalocity-ai#347@20ea5fb', t_ct: new Date().toISOString(), seat: 'critic',
-        type: 'pr_update', repo: 'usmail-ai/postalocity-ai', number: 347, sha: '20ea5fb14bef',
-        title: 'review ask', url: 'https://github.com/usmail-ai/postalocity-ai/pull/347', reason: 'review ask',
+        id: 'pr:example-org/example-app#347@20ea5fb', t_ct: new Date().toISOString(), seat: 'critic',
+        type: 'pr_update', repo: 'example-org/example-app', number: 347, sha: '20ea5fb14bef',
+        title: 'review ask', url: 'https://github.com/example-org/example-app/pull/347', reason: 'review ask',
       }] }),
     });
     assert.equal(posted.status, 200, await posted.text());

@@ -11,7 +11,7 @@ class FleetSetupDoc(unittest.TestCase):
     def test_sections(self):
         t = open(os.path.join(D, "fleet-setup.md")).read()
         for s in SECTIONS + TERMS: self.assertIn(s, t)
-        self.assertNotIn("usmail", t.replace("~/.config/usmail-github-app/private-key.pem", ""))
+        self.assertNotIn("private-key.pem", t.replace("~/.config/example-github-app/private-key.pem", ""))
         self.assertIn("fleet-setup.md#suit-and-hooks", open(os.path.join(D, "inbox.md")).read())
     def test_skill_and_links(self):
         root = os.path.join(D, "..", "..", "..")

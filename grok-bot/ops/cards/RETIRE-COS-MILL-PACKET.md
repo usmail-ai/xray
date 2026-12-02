@@ -323,7 +323,7 @@ These say mill and mean the foundry organ (build, test, ship inside the suit). L
 
 Touched plates: `bifrost` only, among stamped plates. Introduction and features-since-3.1 repeat the L2 sentence. Live-page JS is the seat map, not a plate.
 
-House live docs with no CoS and no mill seat, so no edit: `faq.md`, `activity-upload.md`, `sources.md`, `upstream.md`, `usmail-port-audit.md`.
+House live docs with no CoS and no mill seat, so no edit: `faq.md`, `activity-upload.md`, `sources.md`, `upstream.md`.
 
 ## Tests (follow-up)
 
