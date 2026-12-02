@@ -249,7 +249,7 @@ Every bolded term in the pack OP-PROC and runbooks is defined here (`bifrost che
 
 | Term | Bucket | Plain |
 |------|--------|-------|
-| **goggles** | Workstream | Nibbler's scout lenses: how Nibbler sees. Only Nibbler wears them every turn. Forge and critic stay eng (mill, inspect, Strict) and do not wear goggles each wake or turn. Suit-tree hygiene (`npm install`, `npx 0xray wear`) is not wearing goggles. Not `plant:scout`. Rule: [OP-PROC](OP-PROC.md#goggles). |
+| **goggles** | Workstream | A read-only glimpse of one plane, so a seat can see that plane without a deep code search. Every seat may wear them. Listing them on STATION is fine. They do not replace mill, inspect, or critic Strict. Suit-tree hygiene (`npm install`, `npx 0xray wear`) is not wearing goggles. Not `plant:scout`. Rule: [OP-PROC](OP-PROC.md#goggles). |
 
 ## Lexicon add (2026-11-08 — sweep)
 

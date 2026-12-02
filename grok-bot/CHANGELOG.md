@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Goggles: every seat may wear them. They are a read-only glimpse of one plane. Listing them on STATION is fine. They do not replace mill, inspect, or critic Strict.
 - House init copies `CADENCE.md` and `OP-PROC.md` into `house/`. The house template's card definition requires R and A (C and I when known); the coordinator refuses a card missing either. Doctor warns when either file is missing; `house init --migrate` copies a missing file and does not overwrite one that already exists.
 - Docs: README has an Upgrade section for `house init --migrate` (adds missing `house/CADENCE.md` and `house/OP-PROC.md`, never overwrites; `0xray wear` does not). The same command is in the STATION-BOOT migration notes. Pack OP-PROC describes the house overlay that init now copies.
 
