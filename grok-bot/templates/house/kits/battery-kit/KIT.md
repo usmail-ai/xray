@@ -47,7 +47,7 @@ The kit uses four jobs. One seat can hold several, but the steps still happen in
 
 | Job | Does | Never does | 0xRay default seat |
 |---|---|---|---|
-| **Walker** | Pins the build, walks one row at a time, writes the STEPS file and walk log, reports each difference as "test expects X, screen shows Y" | Edits tests or app code, classifies a fail alone, clicks a forbidden control | Lab tester (Chaos) |
+| **Walker** | Pins the build, walks one row at a time, writes the STEPS file and walk log, reports each difference as "test expects X, screen shows Y" | Edits tests or app code, classifies a fail alone, clicks a forbidden control | Lab tester |
 | **Spec writer and verdict** | Writes the row table, turns STEPS into specs, classifies fails, runs the gate, answers PASS or one exact FIX line | Merges, deploys, edits app code, runs a second battery | Reviewer (Critic) |
 | **App fixer** | Fixes app bugs the walk proves, opens the pull request, asks the walker to walk again | Touches the spec to hide a bug | Lane builder or external builder |
 | **Merger** | Pushes, opens pull requests, merges on a PASS for the exact head sha, deploys to the test environment, keeps the lab free or frozen | Merges without a PASS on that sha | Operator (or the builder that owns the merge) |
@@ -428,19 +428,4 @@ Written from sources listed below. Items with no source are marked here so the u
 
 ## Sources
 
-- /home/box/agent-data/workflows/fix-one-failing-e2e-test-by-hand-walk/SKILL.md (rerun loop, walker and scriptwriter roles, STEPS rules, bounded dialog loop, hand-off message)
-- /workspace/wt-ade24918-battery/e2e/test-battery/SKILL.md (one battery run, red list, grouping, five kinds, revert proof)
-- /workspace/wt-ade24918-battery/e2e/chain-coverage/SKILL.md (row matrix, serial chains, reads per row, done means, mutation per row)
-- /workspace/wt-ade24918-battery/e2e/hand-walk/SKILL.md (walker file layout, STEPS naming, screenshots outside the repo)
-- /workspace/packets/controller-walk-plan-2026-11-12/PLAN.md sections 2 to 4 (row tables, evidence every step captures, pass criteria, spec per batch, gate with mutation check)
-- /workspace/packets/fleet-multi-browser-2026-12-01/PACKET.md and UPSTREAM-ISSUE.md (display death, one login per chain, env override, password key, STOP file, board lockout)
-- /workspace/walks/battery-ade24918/xvfb99-trap.log (display trap record)
-- /workspace/walks/battery-ade24918/chain.sh, /workspace/walks/battery-e2aee492/run_spec.sh, /workspace/walks/battery-retest-backend-user2/ (chain runner and per-row guard pattern, second-user chain)
-- /workspace/walks/b5/STEPS-ade24918-B5-03.md, /workspace/walks/b7/STEPS-ade24918-B7-03.md, /workspace/walks/b7/STEPS-bc4de705-B7-02.md, /workspace/walks/address-am/records/*.md (STEPS shape, "test expects X, screen shows Y", mock render checks)
-- /workspace/walks/b9/LEDGER.md (read only: ledger format, WALK-START and WALK-END lock, verdict flow, classify lines)
-- /workspace/packets/controller-walk-plan-2026-11-12/PLAN.md sections 1 and 2 (the three source tables and the From column that traces each row to them)
-- /workspace/packets/pos-edit-matrix-2026-11-09/MATRIX.md (option inventory O1 to O18 read from the code, the option by phase matrix, the dependency graph) and SAMPLE-COVERAGE.md (the path matrix read from the existing specs and sample catalog: drop path by create, edit before, edit after, scored FULL, PARTIAL, SHORT or GAP with spec and line)
-- Pull request 499 in the product repo and its first commit 49868579 ("cover the twelve B0 create-to-proof walks": replaced one existing spec with one test per row, with the row catalog in a fixtures file); tracking issue 407 and issue 399 (the pairings table). Read with gh, read only
-- /workspace/packets/bifrost-upgrade-eval/pk/0xray-4.2.4/package/docs-site/docs/plates/stamp-plate.md and /tmp/upstream/xray/.agents/skills/stamp-plate/SKILL.md (plate, stamped plate, lens, plate types, one plate per pipeline)
-- /workspace/0xray-fleet/grok-bot-kit/runbooks/IMPLEMENTER.md and CRITIC.md (the `Plates read:` field)
-- /workspace/0xray-fleet/house/HOUSE.md (seats, RACI, PASS or FIX only, board logging, station rule)
+The first battery's records (hand-walk and battery skills, walk plan, option and path matrices, STEPS files, run logs, ledger) stay in the adopting house as SOURCES.md next to this kit. Plate and lens terms come from 0xRay's stamp-plate docs: docs-site/docs/plates/stamp-plate.md and .agents/skills/stamp-plate/SKILL.md.

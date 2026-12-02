@@ -48,4 +48,4 @@ Forbidden clicks: <0>. Mutation requests sent: <n>. Screenshots: <folder path>.
 
 Rules: counts and aliases only (no emails, addresses, names, balances or amounts). No token or env values. The walker does not classify the fail alone and does not edit tests.
 
-Source: KIT.md section 7. Shape taken from /workspace/walks/b5/STEPS-ade24918-B5-03.md, /workspace/walks/b7/STEPS-ade24918-B7-03.md and /workspace/walks/address-am/records/*.md, and the step rules in /home/box/agent-data/workflows/fix-one-failing-e2e-test-by-hand-walk/SKILL.md section 2.
+Source: KIT.md section 7. Shape taken from the first battery's STEPS files and the step rules in the hand-walk fix skill.

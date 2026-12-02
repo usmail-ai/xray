@@ -35,4 +35,4 @@ The runner prints one line per state the script saw (sign-in steps, each setup s
 
 If any of those is false, the run is red even when the exit code is 0.
 
-Source: KIT.md section 8. Run log shape from /workspace/walks/battery-e2aee492/B4-03-e2aee492.log and /workspace/walks/battery-e2aee492/run_spec.sh. Receipt fields from /home/box/agent-data/workflows/fix-one-failing-e2e-test-by-hand-walk/SKILL.md section 6 and the ledger lines in /workspace/walks/b9/LEDGER.md.
+Source: KIT.md section 8. Run log shape from the first battery's run logs and runner script. Receipt fields from the hand-walk fix skill and the walk ledger lines.

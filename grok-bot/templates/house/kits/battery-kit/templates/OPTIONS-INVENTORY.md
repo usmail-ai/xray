@@ -33,4 +33,4 @@ Build id read for this inventory: <id>. Plates used: <ids from PLATES.md>.
 4. Every value list has its empty, minimum, maximum, unset and default value, or says why not.
 5. No customer data. Values are named by role, not copied from a sample.
 
-Source: KIT.md section 5.2. The first version of this idea is the option inventory O1 to O18 in /workspace/packets/pos-edit-matrix-2026-11-09/MATRIX.md section 2 (stored fields, writers, derived state). This template adds the front end side, the back end side, plates, values, exclusions and states.
+Source: KIT.md section 5.2. The first version of this idea is the first battery's option inventory read from the code (stored fields, writers, derived state). This template adds the front end side, the back end side, plates, values, exclusions and states.

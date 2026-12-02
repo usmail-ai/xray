@@ -11,4 +11,4 @@ Minimum set to look for: entry points and surfaces, each setup flow, each edit s
 
 Rules: draw what the live product and the real back end do, not what the design says. Left to right for joins across parts. Cite file and line in the part boxes. If a hand walk proves a plate wrong, re-stamp it through the reviewer and regenerate the pairings that came from it.
 
-Source: KIT.md section 5.2. Plate terms from /workspace/packets/bifrost-upgrade-eval/pk/0xray-4.2.4/package/docs-site/docs/plates/stamp-plate.md and /tmp/upstream/xray/.agents/skills/stamp-plate/SKILL.md.
+Source: KIT.md section 5.2. Plate terms from 0xRay's docs-site/docs/plates/stamp-plate.md and .agents/skills/stamp-plate/SKILL.md.

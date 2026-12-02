@@ -50,4 +50,4 @@ Each retained pairing in each state is hand walked into a STEPS file. The walk c
 3. Real input for every pairing, from the real sample set. Pairings with no real file are named gaps.
 4. Pairings are regenerated when a plate or the options inventory changes.
 
-Source: KIT.md sections 5.2 to 5.5. Pairing idea from the pairings table in the product's setup-controller issue (read through /workspace/packets/controller-walk-plan-2026-11-12/PLAN.md section 1, table T1) and the option by phase matrix in /workspace/packets/pos-edit-matrix-2026-11-09/MATRIX.md section 3. The pairwise and triple rules are new in this kit.
+Source: KIT.md sections 5.2 to 5.5. Pairing idea from the first battery's pairings table and option by phase matrix. The pairwise and triple rules are new in this kit.

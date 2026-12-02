@@ -120,4 +120,4 @@ Option by row matrix (one line per option value, then the row ids that exercise 
 
 Counts and aliases only: no customer data.
 
-Source: KIT.md sections 5 and 6 (primary method 5.2, cross-check 5.3, diff 5.4, coverage 5.5). Built from /workspace/packets/controller-walk-plan-2026-11-12/PLAN.md section 2 (row tables, key, samples, From column), /workspace/packets/pos-edit-matrix-2026-11-09/SAMPLE-COVERAGE.md (path matrix with FULL, PARTIAL, SHORT, GAP and spec lines) and MATRIX.md (option by phase), and /workspace/wt-ade24918-battery/e2e/chain-coverage/SKILL.md section 1 (coverage matrix, named gaps).
+Source: KIT.md sections 5 and 6 (primary method 5.2, cross-check 5.3, diff 5.4, coverage 5.5). Built from the first battery's row tables and From column, its path matrix (FULL, PARTIAL, SHORT, GAP with spec lines), its option by phase matrix and the battery skill's coverage matrix.

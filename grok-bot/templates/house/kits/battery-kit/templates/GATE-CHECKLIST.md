@@ -35,6 +35,6 @@ Never PASS with an open red, a tally that mixes builds, or a mutation row that w
 
 Reviewer: <seat> . Sha: <sha> . Verdict: PASS / FIX . Time: <owner time zone>
 
-Source: KIT.md section 11. Gate steps from /workspace/packets/controller-walk-plan-2026-11-12/PLAN.md section 4 (per-batch gate, mutation check, Strict PASS, tick), /workspace/wt-ade24918-battery/e2e/chain-coverage/SKILL.md section 7 (done means) and /workspace/0xray-fleet/house/HOUSE.md section 3 (PASS or FIX only, PASS on the exact head).
+Source: KIT.md section 11. Gate steps from the first battery's walk plan (per-batch gate, mutation check, Strict PASS, tick), the battery skill's done-means section and the house rules (PASS or FIX only, PASS on the exact head).
 
 - [ ] Every plate in PLATES.md has its lens card in `.xray/state/LENS.md`, written with the plate, and `npx 0xray look` opens each one.
