@@ -34,7 +34,7 @@ function walkMd(dir: string): string[] {
   return out;
 }
 
-describe('grok-bot house template — USMail docs', () => {
+describe('grok-bot house template — example docs', () => {
   it('banners every ops markdown as a 0xRay house example', () => {
     const files = walkMd(path.join(kit, 'ops'));
     expect(files.length).toBeGreaterThan(0);
