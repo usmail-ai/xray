@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Add battery kit (Plate-to-Battery): plates-first row derivation, coverage check, real-data rule, STEPS and gate templates.
 - House init copies `CADENCE.md` and `OP-PROC.md` into `house/`. The house template's card definition requires R and A (C and I when known); the coordinator refuses a card missing either. Doctor warns when either file is missing; `house init --migrate` copies a missing file and does not overwrite one that already exists.
 - Docs: README has an Upgrade section for `house init --migrate` (adds missing `house/CADENCE.md` and `house/OP-PROC.md`, never overwrites; `0xray wear` does not). The same command is in the STATION-BOOT migration notes. Pack OP-PROC describes the house overlay that init now copies.
 
@@ -61,7 +62,7 @@ Fixes from the 0.1.16 cold test.
 
 ## [0.1.16] - 2026-11-15
 
-- OP-PROC: a seat has at most two tasks in progress and all work is on the board (Two at a time). A seat makes only few-line edits on its own computer, and a new cloud agent needs Blaze's GO (Compute). #1063 #1062
+- OP-PROC: a seat has at most two tasks in progress and all work is on the board (Two at a time). A seat makes only few-line edits on its own computer, and a new cloud agent needs the owner's GO (Compute). #1063 #1062
 
 ## [0.1.15] - 2026-11-15
 
@@ -176,7 +177,7 @@ Fixes from the 0xRay Fleet Setup v7 cold test.
 ## 0.1.4
 
 - Fleet ops: Auto Review Ask-first on npm publish, Railway deploy, hangar/USDC pay, secret gists, and A2A spend (`ops/AUTO-REVIEW-POLICY.md` + `OPS-SPEC.md` capital section).
-- Wake hygiene: Blaze 1:1 first; CoS answers live, not backlog text.
+- Wake hygiene: owner 1:1 first; CoS answers live, not backlog text.
 - Cloud: private SSOT repos must be readable before launch.
 
 ## 0.1.3
