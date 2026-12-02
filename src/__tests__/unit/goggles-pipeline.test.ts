@@ -810,7 +810,7 @@ describe('goggles plate', () => {
   it('consumer GOGGLES_ROOT places the checkout on dev without grok-bot or docs-site', () => {
     const root = mkdtempSync(join(tmpdir(), 'goggles-consumer-root-'));
     try {
-      writeFileSync(join(root, 'package.json'), `${JSON.stringify({ name: 'postalocity-ai', version: '0.0.1' })}\n`);
+      writeFileSync(join(root, 'package.json'), `${JSON.stringify({ name: 'example-app', version: '0.0.1' })}\n`);
       writeFileSync(join(root, 'README.md'), 'consumer\n');
       mkdirSync(join(root, 'app'), { recursive: true });
       writeFileSync(join(root, 'app', 'Mail.php'), '<?php\n');

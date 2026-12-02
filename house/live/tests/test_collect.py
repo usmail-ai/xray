@@ -1454,7 +1454,7 @@ class OpenCards(unittest.TestCase):
         col = _collector("acme/app")
         issue = {"number": 162, "title": "outside", "state": "open", "created_at": "2026-09-30T00:00:00Z",
                  "updated_at": "2026-09-30T00:00:00Z", "html_url": "https://github.com/acme/app/issues/162",
-                 "user": {"login": "USMailAI"}, "body": "", "labels": []}
+                 "user": {"login": "ExternalUser"}, "body": "", "labels": []}
 
         class Rows:
             token = "t"
@@ -1466,7 +1466,7 @@ class OpenCards(unittest.TestCase):
         ev = col.ev["acme/app!162:open"]
         self.assertEqual(ev["kind"], "issue_open")
         self.assertEqual(ev["from"], "GitHub")
-        self.assertEqual(ev["actor"], "USMailAI")
+        self.assertEqual(ev["actor"], "ExternalUser")
         self.assertEqual(ev["pr_state"], "open")
         self.assertNotEqual(ev["from"], "Others")
 
@@ -1474,7 +1474,7 @@ class OpenCards(unittest.TestCase):
         col = _collector("acme/app")
         col.ev["acme/app!7:open"] = {"id": "acme/app!7:open", "kind": "issue_open", "from": "forge"}
         one = {"number": 162, "title": "missing", "state": "open", "created_at": "2026-09-30T00:00:00Z",
-               "html_url": "https://github.com/acme/app/issues/162", "user": {"login": "USMailAI"},
+               "html_url": "https://github.com/acme/app/issues/162", "user": {"login": "ExternalUser"},
                "body": "", "labels": []}
         client = self._client([{"number": 7}, {"number": 162}], one)
         with mock.patch.dict(uc.NODE_LC, {"forge0x1[bot]": "forge"}):

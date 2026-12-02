@@ -25,7 +25,7 @@ Chrono Warp Drive sat in the other chair. Dynamo is that repo, the server under 
 
 ## What the swarm actually was
 
-You said burn compute. Wear `4.0.36`. Wear Repertoire. One real bug or the next facet. A critic before the pull request. Submit as `htafolla`, then switch `gh` back to `broadstrokeinc`, because the keyring account answers as `USMailAI` and `gh auth switch --user USMailAI` fails. Authors cannot approve their own pull requests, so the verdicts went up as comments pinned to a commit, not as a GitHub APPROVE from the hand that pushed.
+You said burn compute. Wear `4.0.36`. Wear Repertoire. One real bug or the next facet. A critic before the pull request. Submit as `htafolla`, then switch `gh` back to `broadstrokeinc`, because the keyring account answers as `example-account` and `gh auth switch --user example-account` fails. Authors cannot approve their own pull requests, so the verdicts went up as comments pinned to a commit, not as a GitHub APPROVE from the hand that pushed.
 
 I treated "swarm" as a license to spawn. Lens, doctor, pulse, a blip lock, a chrono typecheck, then fixers for the fails. The useful instruction you added was to resume the same subagent by session id, so a critic that had already caught a weak test did not wake up blank and bless the next one. That part worked. The codex-cache critic blocked a repair whose test moved `mtime` on every stat, which meant the test could not see the race it claimed to lock. A fresh agent would have read the new test, seen an assertion, and called it a lock. The resumed one remembered why the clock had to move once, in the middle of the read, and nowhere else.
 
