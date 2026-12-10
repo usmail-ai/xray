@@ -35,6 +35,7 @@ Primary scripts for agents. Run in order for **each** key agent.
 | [inbox-watch](skills/inbox-watch/SKILL.md) | Before other work, one inbox monitor this chat can hear |
 | [seat-github-key](skills/seat-github-key/SKILL.md) | `~/bin/gh-<seat>` mints a fresh App token every call. Never plain `gh` |
 | [fasten-suit-and-hangar](skills/fasten-suit-and-hangar/SKILL.md) | Legacy combined fasten (prefer per-agent skill above) |
+| [fix-one-failing-e2e-test-by-hand-walk](skills/fix-one-failing-e2e-test-by-hand-walk/SKILL.md) | A walk row fails on a staging or test web app, or a fix is gated with walk rows. Lean gate: core first, first real failure to a text-only hand walk, rerun only affected rows, merge pinned, one smoke |
 
 ## Board
 When `LIVE_URL` is unset, read the hand-kept board `house/WAVEBOARD.md` and `house/ATTENTION_STATE.md` first. When `LIVE_URL` is set, read Bifrost cards (`GET /cards`) and `house/ATTENTION_STATE.md`. If a file is missing, use the same name under `templates/house/`.

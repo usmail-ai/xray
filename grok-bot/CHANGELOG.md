@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### 🔄 Changes
+
+- Added the `fix-one-failing-e2e-test-by-hand-walk` skill: the lean gate for failing e2e walk rows. Probe core first, review scripts against the current UI, run rows one at a time, send the first real failure to a text-only hand walk (one retry only for a clear transient), rerun only affected rows plus a small sample of passed rows, merge pinned to the reviewed head, then one smoke row on the deploy. No screenshots and no cloud agents in walks. A row passes only with the proof back and the count checked. Intended behavior is kept apart from bugs.
+
 
 ## [0.1.34] - 2026-12-10
 
