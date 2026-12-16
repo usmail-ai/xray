@@ -704,14 +704,122 @@ function isFdTarget(file: string): boolean {
   return file === '|' || file === '&-' || /^&\d+$/.test(file);
 }
 
-/** Files a shell command would create or replace. /dev/null and a file-descriptor redirect are not source writes. */
+function atCommandStart(command: string, index: number): boolean {
+  let cursor = index - 1;
+  while (cursor >= 0 && (command[cursor] === ' ' || command[cursor] === '\t')) cursor -= 1;
+  if (cursor < 0) return true;
+  const mark = command[cursor];
+  if (mark === ';' || mark === '\n' || mark === '|' || mark === '(') return true;
+  return mark === '&' && command[cursor - 1] === '&';
+}
+
+function skipHeredoc(command: string, index: number): number {
+  let cursor = index + 2;
+  if (command[cursor] === '-') cursor += 1;
+  while (command[cursor] === ' ' || command[cursor] === '\t') cursor += 1;
+  if (command[cursor] === "'" || command[cursor] === '"') cursor += 1;
+  const start = cursor;
+  while (cursor < command.length && /[A-Za-z0-9_]/.test(command[cursor] ?? '')) cursor += 1;
+  const delim = command.slice(start, cursor);
+  if (!delim) return index + 2;
+  if (command[cursor] === "'" || command[cursor] === '"') cursor += 1;
+  const end = command.indexOf(`\n${delim}`, cursor);
+  return end < 0 ? command.length : end + 1 + delim.length;
+}
+
+function readShellWord(command: string, index: number): { word: string; next: number } | null {
+  let cursor = index;
+  while (command[cursor] === ' ' || command[cursor] === '\t') cursor += 1;
+  const quote = command[cursor];
+  if (quote === "'" || quote === '"') {
+    const end = command.indexOf(quote, cursor + 1);
+    if (end < 0) return null;
+    return { word: command.slice(cursor + 1, end), next: end + 1 };
+  }
+  const match = /^\S+/.exec(command.slice(cursor));
+  if (!match) return null;
+  const word = match[0].replace(/[;&|]+$/, '');
+  if (!word) return null;
+  return { word, next: cursor + word.length };
+}
+
+function placeWrite(base: string, file: string): string {
+  if (path.isAbsolute(file) || !base) return file;
+  if (path.isAbsolute(base)) return path.resolve(base, file);
+  return path.posix.normalize(`${base.replace(/\\/g, '/')}/${file}`).replace(/^\.\//, '');
+}
+
+function nextCdBase(base: string, dir: string): string {
+  if (!dir || dir === '-') return base;
+  if (path.isAbsolute(dir)) return path.resolve(dir);
+  if (!base) return dir;
+  if (path.isAbsolute(base)) return path.resolve(base, dir);
+  return path.posix.normalize(`${base.replace(/\\/g, '/')}/${dir}`).replace(/^\.\//, '');
+}
+
+/**
+ * Files a shell command would create or replace.
+ * A relative redirect follows `cd`. A `>` inside quotes or a heredoc is text, not a write.
+ * /dev/null and a file-descriptor redirect are not source writes.
+ */
 export function shellWritePaths(command: string): string[] {
   const paths: string[] = [];
-  const redir = /(?:^|[\s;|])(?<!\d)>{1,2}\|?[ \t]*(?:"([^"]+)"|'([^']+)'|(\S+))/g;
-  for (const match of command.matchAll(redir)) {
-    const file = (match[1] || match[2] || match[3] || '').trim();
-    if (!file || file === '-' || file.startsWith('/dev/') || isFdTarget(file)) continue;
-    paths.push(file);
+  let base = '';
+  let quote: "'" | '"' | null = null;
+  for (let index = 0; index < command.length; index += 1) {
+    const mark = command[index];
+    if (quote) {
+      if (mark === '\\' && quote === '"') {
+        index += 1;
+        continue;
+      }
+      if (mark === quote) quote = null;
+      continue;
+    }
+    if (mark === "'" || mark === '"') {
+      quote = mark;
+      continue;
+    }
+    if (mark === '<' && command[index + 1] === '<') {
+      index = skipHeredoc(command, index) - 1;
+      continue;
+    }
+    if (atCommandStart(command, index) && command.startsWith('cd', index)) {
+      const after = command[index + 2];
+      if (after === ' ' || after === '\t') {
+        const dest = readShellWord(command, index + 2);
+        if (dest) {
+          base = nextCdBase(base, dest.word);
+          index = dest.next - 1;
+          continue;
+        }
+      }
+    }
+    if (mark !== '>' || /\d/.test(command[index - 1] ?? '')) continue;
+    let cursor = index + 1;
+    if (command[cursor] === '>') cursor += 1;
+    if (command[cursor] === '|') cursor += 1;
+    if (command[cursor] === '&') continue;
+    while (command[cursor] === ' ' || command[cursor] === '\t') cursor += 1;
+    const targetQuote = command[cursor];
+    let file = '';
+    let next = cursor;
+    if (targetQuote === "'" || targetQuote === '"') {
+      const end = command.indexOf(targetQuote, cursor + 1);
+      if (end < 0) continue;
+      file = command.slice(cursor + 1, end);
+      next = end + 1;
+    } else {
+      const match = /^\S+/.exec(command.slice(cursor));
+      if (!match) continue;
+      file = match[0].replace(/[;&|]+$/, '');
+      next = cursor + file.length;
+    }
+    const trimmed = file.trim();
+    if (trimmed && trimmed !== '-' && !trimmed.startsWith('/dev/') && !isFdTarget(trimmed)) {
+      paths.push(placeWrite(base, trimmed));
+    }
+    index = next - 1;
   }
   const copy = /(?:^|[\s;|&])(?:cp|mv)[ \t]+\S+[ \t]+(?:"([^"]+)"|'([^']+)'|(\S+))[ \t]*$/.exec(
     command.trim(),

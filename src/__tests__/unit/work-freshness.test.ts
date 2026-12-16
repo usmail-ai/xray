@@ -320,6 +320,19 @@ describe('clean tree and pattern gates', () => {
       expect(shellWritePaths('echo x >&2')).toEqual([]);
       expect(shellWritePaths('echo x 2>&1')).toEqual([]);
       expect(shellWritePaths('x >| notes.md')).toEqual(['notes.md']);
+      expect(shellWritePaths('cd /tmp/tw-kit && > tree-tool.mjs')).toEqual(['/tmp/tw-kit/tree-tool.mjs']);
+      expect(shellWritePaths('cd /tmp/tw-kit && > "tree-tool.mjs"')).toEqual(['/tmp/tw-kit/tree-tool.mjs']);
+      expect(shellWritePaths('gh issue create --body "> tree-tool.mjs"')).toEqual([]);
+      expect(shellWritePaths("cat <<'EOF'\n> tree-tool.mjs\nEOF")).toEqual([]);
+      const outsideKit = evaluateConstitutionGate('run_terminal_command', {
+        command: 'cd /tmp/tw-kit && > tree-tool.mjs',
+      }, ctx);
+      expect(outsideKit.allow).toBe(true);
+      const stillInside = evaluateConstitutionGate('run_terminal_command', {
+        command: 'cd src && > lone.ts',
+      }, ctx);
+      expect(stillInside.allow).toBe(false);
+      if (!stillInside.allow) expect(stillInside.gate).toBe('pattern');
       const stderr = evaluateConstitutionGate('run_terminal_command', {
         command: 'echo x >&2',
       }, ctx);
