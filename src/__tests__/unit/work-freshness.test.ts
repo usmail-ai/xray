@@ -324,6 +324,10 @@ describe('clean tree and pattern gates', () => {
       expect(shellWritePaths('cd /tmp/tw-kit && > "tree-tool.mjs"')).toEqual(['/tmp/tw-kit/tree-tool.mjs']);
       expect(shellWritePaths('gh issue create --body "> tree-tool.mjs"')).toEqual([]);
       expect(shellWritePaths("cat <<'EOF'\n> tree-tool.mjs\nEOF")).toEqual([]);
+      expect(shellWritePaths("cat <<'EOF' > src/new.ts\nx\nEOF")).toEqual(['src/new.ts']);
+      expect(shellWritePaths('(cd /tmp) && echo hi > src/x.ts')).toEqual(['src/x.ts']);
+      expect(shellWritePaths('cd /tmp && cd - && > src/x.ts')).toEqual(['src/x.ts']);
+      expect(shellWritePaths('cd /tmp; cd $OLDPWD; echo hi > src/x.ts')).toEqual(['src/x.ts']);
       const outsideKit = evaluateConstitutionGate('run_terminal_command', {
         command: 'cd /tmp/tw-kit && > tree-tool.mjs',
       }, ctx);

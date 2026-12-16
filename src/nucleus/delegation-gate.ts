@@ -713,7 +713,8 @@ function atCommandStart(command: string, index: number): boolean {
   return mark === '&' && command[cursor - 1] === '&';
 }
 
-function skipHeredoc(command: string, index: number): number {
+/** The delimiter and the index just after it, still on the opener line. The body starts at the next newline. */
+function readHeredocOpener(command: string, index: number): { delim: string; next: number } | null {
   let cursor = index + 2;
   if (command[cursor] === '-') cursor += 1;
   while (command[cursor] === ' ' || command[cursor] === '\t') cursor += 1;
@@ -721,10 +722,9 @@ function skipHeredoc(command: string, index: number): number {
   const start = cursor;
   while (cursor < command.length && /[A-Za-z0-9_]/.test(command[cursor] ?? '')) cursor += 1;
   const delim = command.slice(start, cursor);
-  if (!delim) return index + 2;
+  if (!delim) return null;
   if (command[cursor] === "'" || command[cursor] === '"') cursor += 1;
-  const end = command.indexOf(`\n${delim}`, cursor);
-  return end < 0 ? command.length : end + 1 + delim.length;
+  return { delim, next: cursor };
 }
 
 function readShellWord(command: string, index: number): { word: string; next: number } | null {
@@ -738,7 +738,7 @@ function readShellWord(command: string, index: number): { word: string; next: nu
   }
   const match = /^\S+/.exec(command.slice(cursor));
   if (!match) return null;
-  const word = match[0].replace(/[;&|]+$/, '');
+  const word = match[0].replace(/[;&|)]+$/, '');
   if (!word) return null;
   return { word, next: cursor + word.length };
 }
@@ -749,8 +749,12 @@ function placeWrite(base: string, file: string): string {
   return path.posix.normalize(`${base.replace(/\\/g, '/')}/${file}`).replace(/^\.\//, '');
 }
 
+function cdTargetDropsBase(dir: string): boolean {
+  return !dir || dir === '-' || dir.includes('$') || dir.includes('`');
+}
+
 function nextCdBase(base: string, dir: string): string {
-  if (!dir || dir === '-') return base;
+  if (cdTargetDropsBase(dir)) return '';
   if (path.isAbsolute(dir)) return path.resolve(dir);
   if (!base) return dir;
   if (path.isAbsolute(base)) return path.resolve(base, dir);
@@ -759,15 +763,30 @@ function nextCdBase(base: string, dir: string): string {
 
 /**
  * Files a shell command would create or replace.
- * A relative redirect follows `cd`. A `>` inside quotes or a heredoc is text, not a write.
+ * A relative redirect follows `cd`. A `cd` in `( )`, `cd -`, or a target with `$` or a backtick drops that base.
+ * A `>` inside quotes or a heredoc body is text, not a write. The opener line still counts.
  * /dev/null and a file-descriptor redirect are not source writes.
  */
 export function shellWritePaths(command: string): string[] {
   const paths: string[] = [];
   let base = '';
   let quote: "'" | '"' | null = null;
+  let depth = 0;
+  let heredocDelim = '';
+  let inHeredocBody = false;
   for (let index = 0; index < command.length; index += 1) {
     const mark = command[index];
+    if (inHeredocBody) {
+      if (mark !== '\n') continue;
+      const lineEnd = command.indexOf('\n', index + 1);
+      const line = command.slice(index + 1, lineEnd < 0 ? command.length : lineEnd);
+      if (line === heredocDelim) {
+        heredocDelim = '';
+        inHeredocBody = false;
+        index = (lineEnd < 0 ? command.length : lineEnd + 1) - 1;
+      }
+      continue;
+    }
     if (quote) {
       if (mark === '\\' && quote === '"') {
         index += 1;
@@ -780,8 +799,24 @@ export function shellWritePaths(command: string): string[] {
       quote = mark;
       continue;
     }
+    if (mark === '\n' && heredocDelim) {
+      inHeredocBody = true;
+      continue;
+    }
+    if (mark === '(') {
+      depth += 1;
+      continue;
+    }
+    if (mark === ')' && depth > 0) {
+      depth -= 1;
+      continue;
+    }
     if (mark === '<' && command[index + 1] === '<') {
-      index = skipHeredoc(command, index) - 1;
+      const opener = readHeredocOpener(command, index);
+      if (opener) {
+        heredocDelim = opener.delim;
+        index = opener.next - 1;
+      }
       continue;
     }
     if (atCommandStart(command, index) && command.startsWith('cd', index)) {
@@ -789,7 +824,7 @@ export function shellWritePaths(command: string): string[] {
       if (after === ' ' || after === '\t') {
         const dest = readShellWord(command, index + 2);
         if (dest) {
-          base = nextCdBase(base, dest.word);
+          base = depth > 0 ? '' : nextCdBase(base, dest.word);
           index = dest.next - 1;
           continue;
         }
