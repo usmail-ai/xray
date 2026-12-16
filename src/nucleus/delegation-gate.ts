@@ -714,9 +714,13 @@ function atCommandStart(command: string, index: number): boolean {
 }
 
 /** The delimiter and the index just after it, still on the opener line. The body starts at the next newline. */
-function readHeredocOpener(command: string, index: number): { delim: string; next: number } | null {
+function readHeredocOpener(
+  command: string,
+  index: number,
+): { delim: string; stripTabs: boolean; next: number } | null {
   let cursor = index + 2;
-  if (command[cursor] === '-') cursor += 1;
+  const stripTabs = command[cursor] === '-';
+  if (stripTabs) cursor += 1;
   while (command[cursor] === ' ' || command[cursor] === '\t') cursor += 1;
   if (command[cursor] === "'" || command[cursor] === '"') cursor += 1;
   const start = cursor;
@@ -724,7 +728,7 @@ function readHeredocOpener(command: string, index: number): { delim: string; nex
   const delim = command.slice(start, cursor);
   if (!delim) return null;
   if (command[cursor] === "'" || command[cursor] === '"') cursor += 1;
-  return { delim, next: cursor };
+  return { delim, stripTabs, next: cursor };
 }
 
 function readShellWord(command: string, index: number): { word: string; next: number } | null {
@@ -773,6 +777,7 @@ export function shellWritePaths(command: string): string[] {
   let quote: "'" | '"' | null = null;
   let depth = 0;
   let heredocDelim = '';
+  let heredocStripTabs = false;
   let inHeredocBody = false;
   for (let index = 0; index < command.length; index += 1) {
     const mark = command[index];
@@ -780,8 +785,10 @@ export function shellWritePaths(command: string): string[] {
       if (mark !== '\n') continue;
       const lineEnd = command.indexOf('\n', index + 1);
       const line = command.slice(index + 1, lineEnd < 0 ? command.length : lineEnd);
-      if (line === heredocDelim) {
+      const closer = heredocStripTabs ? line.replace(/^\t+/, '') : line;
+      if (closer === heredocDelim) {
         heredocDelim = '';
+        heredocStripTabs = false;
         inHeredocBody = false;
         index = (lineEnd < 0 ? command.length : lineEnd + 1) - 1;
       }
@@ -815,6 +822,7 @@ export function shellWritePaths(command: string): string[] {
       const opener = readHeredocOpener(command, index);
       if (opener) {
         heredocDelim = opener.delim;
+        heredocStripTabs = opener.stripTabs;
         index = opener.next - 1;
       }
       continue;

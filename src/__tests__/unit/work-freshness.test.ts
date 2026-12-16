@@ -326,6 +326,10 @@ describe('clean tree and pattern gates', () => {
       expect(shellWritePaths("cat <<'EOF'\n> tree-tool.mjs\nEOF")).toEqual([]);
       expect(shellWritePaths("cat <<'EOF' > src/new.ts\nx\nEOF")).toEqual(['src/new.ts']);
       expect(shellWritePaths('cat <<EOF > src/file\nbody\nEOF')).toEqual(['src/file']);
+      expect(shellWritePaths('cat <<-EOF > a.txt\n\tx\n\tEOF\necho hi > src/y.ts')).toEqual([
+        'a.txt',
+        'src/y.ts',
+      ]);
       expect(shellWritePaths('(cd /tmp) && echo hi > src/x.ts')).toEqual(['src/x.ts']);
       expect(shellWritePaths('cd /tmp && cd - && > src/x.ts')).toEqual(['src/x.ts']);
       expect(shellWritePaths('cd /tmp; cd $OLDPWD; echo hi > src/x.ts')).toEqual(['src/x.ts']);
