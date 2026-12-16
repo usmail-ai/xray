@@ -765,6 +765,17 @@ function nextCdBase(base: string, dir: string): string {
   return path.posix.normalize(`${base.replace(/\\/g, '/')}/${dir}`).replace(/^\.\//, '');
 }
 
+function heredocLine(command: string, start: number): { line: string; next: number } {
+  const lineEnd = command.indexOf('\n', start);
+  const end = lineEnd < 0 ? command.length : lineEnd;
+  return { line: command.slice(start, end), next: lineEnd < 0 ? command.length : lineEnd + 1 };
+}
+
+function lineClosesHeredoc(line: string, delim: string, stripTabs: boolean): boolean {
+  const closer = stripTabs ? line.replace(/^\t+/, '') : line;
+  return closer === delim;
+}
+
 /**
  * Files a shell command would create or replace.
  * A relative redirect follows `cd`. A `cd` in `( )`, `cd -`, or a target with `$` or a backtick drops that base.
@@ -783,14 +794,12 @@ export function shellWritePaths(command: string): string[] {
     const mark = command[index];
     if (inHeredocBody) {
       if (mark !== '\n') continue;
-      const lineEnd = command.indexOf('\n', index + 1);
-      const line = command.slice(index + 1, lineEnd < 0 ? command.length : lineEnd);
-      const closer = heredocStripTabs ? line.replace(/^\t+/, '') : line;
-      if (closer === heredocDelim) {
+      const body = heredocLine(command, index + 1);
+      if (lineClosesHeredoc(body.line, heredocDelim, heredocStripTabs)) {
         heredocDelim = '';
         heredocStripTabs = false;
         inHeredocBody = false;
-        index = (lineEnd < 0 ? command.length : lineEnd + 1) - 1;
+        index = body.next - 1;
       }
       continue;
     }
@@ -807,6 +816,13 @@ export function shellWritePaths(command: string): string[] {
       continue;
     }
     if (mark === '\n' && heredocDelim) {
+      const body = heredocLine(command, index + 1);
+      if (lineClosesHeredoc(body.line, heredocDelim, heredocStripTabs)) {
+        heredocDelim = '';
+        heredocStripTabs = false;
+        index = body.next - 1;
+        continue;
+      }
       inHeredocBody = true;
       continue;
     }
