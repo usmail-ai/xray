@@ -320,6 +320,34 @@ describe('clean tree and pattern gates', () => {
       expect(shellWritePaths('echo x >&2')).toEqual([]);
       expect(shellWritePaths('echo x 2>&1')).toEqual([]);
       expect(shellWritePaths('x >| notes.md')).toEqual(['notes.md']);
+      expect(shellWritePaths('cd /tmp/tw-kit && > tree-tool.mjs')).toEqual(['/tmp/tw-kit/tree-tool.mjs']);
+      expect(shellWritePaths('cd /tmp/tw-kit && > "tree-tool.mjs"')).toEqual(['/tmp/tw-kit/tree-tool.mjs']);
+      expect(shellWritePaths('gh issue create --body "> tree-tool.mjs"')).toEqual([]);
+      expect(shellWritePaths("cat <<'EOF'\n> tree-tool.mjs\nEOF")).toEqual([]);
+      expect(shellWritePaths("cat <<'EOF' > src/new.ts\nx\nEOF")).toEqual(['src/new.ts']);
+      expect(shellWritePaths('cat <<EOF > src/file\nbody\nEOF')).toEqual(['src/file']);
+      expect(shellWritePaths('cat <<-EOF > a.txt\n\tx\n\tEOF\necho hi > src/y.ts')).toEqual([
+        'a.txt',
+        'src/y.ts',
+      ]);
+      expect(shellWritePaths('cat <<EOF > a\nEOF\necho hi > src/y.ts')).toEqual(['a', 'src/y.ts']);
+      expect(shellWritePaths('cat <<-EOF > a\n\tEOF\necho hi > src/y.ts')).toEqual(['a', 'src/y.ts']);
+      expect(shellWritePaths('cat <<-EOF\n\tEOF\ncat <<EOF > b\nx\nEOF\n> src/z.ts')).toEqual([
+        'b',
+        'src/z.ts',
+      ]);
+      expect(shellWritePaths('(cd /tmp) && echo hi > src/x.ts')).toEqual(['src/x.ts']);
+      expect(shellWritePaths('cd /tmp && cd - && > src/x.ts')).toEqual(['src/x.ts']);
+      expect(shellWritePaths('cd /tmp; cd $OLDPWD; echo hi > src/x.ts')).toEqual(['src/x.ts']);
+      const outsideKit = evaluateConstitutionGate('run_terminal_command', {
+        command: 'cd /tmp/tw-kit && > tree-tool.mjs',
+      }, ctx);
+      expect(outsideKit.allow).toBe(true);
+      const stillInside = evaluateConstitutionGate('run_terminal_command', {
+        command: 'cd src && > lone.ts',
+      }, ctx);
+      expect(stillInside.allow).toBe(false);
+      if (!stillInside.allow) expect(stillInside.gate).toBe('pattern');
       const stderr = evaluateConstitutionGate('run_terminal_command', {
         command: 'echo x >&2',
       }, ctx);
