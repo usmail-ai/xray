@@ -422,6 +422,51 @@ describe('Grok hooks.json command strings', () => {
     }
   });
 
+  it('rewrites a node args hook that still contains an unexpanded XRAY_AI_PATH', () => {
+    const home = mkdtempSync(path.join(tmpdir(), 'xray-hook-args-'));
+    const durable = path.join(home, 'worn');
+    const runner = path.join(durable, 'scripts', 'mjs', 'run-grok-hook.mjs');
+    const plugin = path.join(home, '.grok', 'plugins', '0xray', 'hooks', 'hooks.json');
+    try {
+      mkdirSync(path.dirname(runner), { recursive: true });
+      writeFileSync(runner, '#!/usr/bin/env node\n');
+      mkdirSync(path.dirname(plugin), { recursive: true });
+      writeFileSync(
+        plugin,
+        `${JSON.stringify({
+          hooks: {
+            PostToolUse: [
+              {
+                hooks: [
+                  {
+                    type: 'command',
+                    command: 'node',
+                    args: [
+                      '${XRAY_AI_PATH:-node_modules/0xray}/dist/integrations/grok/hooks/post-tool-use.js',
+                    ],
+                  },
+                ],
+              },
+            ],
+          },
+        })}\n`,
+      );
+      expect(retargetHomeGrokHooks(home, durable)).toBe(1);
+      const hook = JSON.parse(readFileSync(plugin, 'utf8')).hooks.PostToolUse[0].hooks[0] as {
+        command: string;
+        args?: string[];
+      };
+      expect(hook.command).toContain(runner);
+      expect(hook.command).toContain('post-tool-use.js');
+      expect(hook.command).toContain(`XRAY_AI_PATH=${JSON.stringify(durable)}`);
+      expect(hook.command).not.toContain('${XRAY_AI_PATH');
+      expect(hook.args).toBeUndefined();
+      expect(retargetHomeGrokHooks(home, durable)).toBe(0);
+    } finally {
+      rmSync(home, { recursive: true, force: true });
+    }
+  });
+
   it('resolveGrokHook uses src when dist is gone', () => {
     const root = mkdtempSync(path.join(tmpdir(), 'xray-hook-resolve-'));
     const srcHook = path.join(root, 'src', 'integrations', 'grok', 'hooks', 'pre-tool-use.js');
