@@ -908,6 +908,28 @@ function retargetGrokHookCommand(command, durableRoot) {
   return next;
 }
 
+function unexpandedHookScript(arg) {
+  const text = String(arg || "").replace(/\\/g, "/");
+  if (!text.includes("${XRAY_AI_PATH")) return "";
+  const base = text.split("/").pop() || "";
+  return base.endsWith(".js") ? base : "";
+}
+
+/** Grok does not expand args. A node-plus-args hook with ${XRAY_AI_PATH} becomes the shell command. */
+function retargetNodeArgsHook(node, durableRoot) {
+  if (node.command !== "node" || !Array.isArray(node.args)) return false;
+  const script = node.args.find((arg) => typeof arg === "string" && unexpandedHookScript(arg));
+  if (!script) return false;
+  const durableRunner = path.join(durableRoot, "scripts", "mjs", "run-grok-hook.mjs");
+  if (!fs.existsSync(durableRunner)) return false;
+  const extra = node.args
+    .filter((arg) => arg !== script && typeof arg === "string" && arg.trim())
+    .join(" ");
+  node.command = grokHookShellCommand(durableRoot, unexpandedHookScript(script), extra);
+  delete node.args;
+  return true;
+}
+
 function retargetHookNode(node, durableRoot) {
   if (Array.isArray(node)) {
     let changed = false;
@@ -918,6 +940,7 @@ function retargetHookNode(node, durableRoot) {
   }
   if (!node || typeof node !== "object") return false;
   let changed = false;
+  if (retargetNodeArgsHook(node, durableRoot)) changed = true;
   if (typeof node.command === "string" && node.command.includes("run-grok-hook.mjs")) {
     const next = retargetGrokHookCommand(node.command, durableRoot);
     if (next !== node.command) {
